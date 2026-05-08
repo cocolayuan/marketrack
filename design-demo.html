@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design Demo — Variant A / A-lite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ========== TOKENS (from DESIGN.md §2) ========== */
+  :root {
+    --canvas: #0A0A0A;
+    --ink: #000000;
+    --surface: #141414;
+    --hairline: #1F1F1F;
+    --rule: #2A2A2A;
+    --paper: #EDEDED;
+    --paper-strong: #FFFFFF;
+    --muted: #8A8A8A;
+    --disabled: #4A4A4A;
+    --acid: #D8F90A;
+    --acid-pressed: #B8D608;
+    --signal-red: #FF4D4D;
+    --signal-green: #4ADE80;
+    --signal-amber: #FFB020;
+    /* tri-palette (scorecards only) */
+    --orange: #FB923C;
+    --lime: #A3E635;
+    --teal: #5EEAD4; /* mini-bar only */
+    --font-body: 'Inter', system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Playfair Display', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { background: var(--canvas); color: var(--paper); font-family: var(--font-body); margin: 0; }
+  body { padding: 56px 64px 96px; max-width: 1200px; margin: 0 auto; }
+
+  /* ========== TOPBAR ========== */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--ink);
+    border-bottom: 1px solid var(--hairline);
+    margin: -56px -64px 32px;
+    padding-left: 64px; padding-right: 64px;
+  }
+  .brand-mark { height: 18px; width: auto; display: block; }
+  .brand-mark-lg { height: 24px; width: auto; display: block; }
+  .topbar .crumb {
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--muted);
+  }
+
+  /* ========== SECTION SHELL ========== */
+  .sec { margin-top: 48px; }
+  .sec-kicker {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .sec-title {
+    font-family: var(--font-body); font-size: 18px; font-weight: 600;
+    color: var(--paper); margin: 0 0 18px;
+  }
+  .sec-rule { height: 1px; background: var(--rule); margin: 0 0 20px; }
+
+  /* ========== 1. BRAND MARK ========== */
+  .brand-row { display: flex; align-items: center; gap: 32px; padding: 20px 0; }
+  .brand-row .lbl {
+    font-family: var(--font-mono); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  /* ========== 2. CHAT BUBBLES (A-lite §0) ========== */
+  .chat { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { justify-content: flex-end; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--acid); color: #000;
+    font-family: var(--font-mono); font-weight: 600; font-size: 13px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .msg.ai .bubble {
+    background: var(--surface); color: var(--paper);
+    border: 1px solid var(--hairline); border-radius: 8px;
+    padding: 10px 14px; font-size: 14.5px; max-width: 480px;
+  }
+  /* Silver Palette — USER bubble */
+  .msg.user .bubble {
+    background: linear-gradient(135deg, #3A3A3A 0%, #1A1A1A 100%);
+    color: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--acid);
+    border-radius: 4px;
+    padding: 10px 14px; font-size: 14.5px; font-weight: 400;
+    max-width: 440px;
+  }
+  /* AI streaming kicker — yellow left border */
+  .msg.ai.streaming .bubble {
+    border-left: 2px solid var(--acid);
+  }
+  .msg .meta {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--disabled); margin-top: 4px;
+  }
+
+  /* ========== 3. REC-HERO HEADLINE (Silver Palette) ========== */
+  .rec-hero { padding: 28px 0 8px; }
+  .rec-hero .eyebrow {
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 1.4px;
+    color: var(--acid); margin-bottom: 12px;
+  }
+  .rec-hero h1 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: 40px; line-height: 1.1; margin: 0 0 12px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #9A9A9A 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .rec-hero p {
+    font-size: 14.5px; color: var(--muted); max-width: 580px;
+    margin: 0;
+  }
+
+  /* ========== 4. SCORECARD TRI-PALETTE (ring + body) ========== */
+  .scorecards {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 18px;
+  }
+  .score-card {
+    border: 1px solid var(--rule); border-radius: 4px;
+    padding: 22px 22px; background: var(--surface);
+    cursor: default;
+  }
+  .score-card .tag-line {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .score-card .tag-line .lb {
+    font-family: var(--font-mono); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .score-card .fit {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 3px 9px; border: 1px solid var(--rule);
+    color: var(--muted); border-radius: 0;
+  }
+  .score-body { display: flex; align-items: center; gap: 18px; }
+  .mini-ring { width: 76px; height: 76px; flex-shrink: 0; position: relative; }
+  .mini-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .mini-ring circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+  .mini-ring circle.trk { stroke: #1F1F1F; }
+  .mini-ring circle.val {
+    stroke: var(--paper);
+    transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .score-body .right { min-width: 0; flex: 1; }
+  .score-body .nm {
+    font-family: var(--font-body); font-weight: 600;
+    color: var(--paper-strong); font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .score-body .sc {
+    font-family: var(--font-mono); font-weight: 600;
+    font-size: 44px; letter-spacing: -0.5px; line-height: 1;
+    color: var(--paper);
+  }
+  .score-body .unit {
+    font-family: var(--font-mono); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-top: 6px;
+  }
+
+  /* tri-palette — card 1 move = orange */
+  .score-card[data-pos="move"] {
+    background: linear-gradient(180deg, rgba(251,146,60,0.05) 0%, rgba(251,146,60,0) 70%), var(--surface);
+    border-color: rgba(251,146,60,0.25);
+  }
+  .score-card[data-pos="move"] .fit { background: rgba(251,146,60,0.12); color: var(--orange); border-color: rgba(251,146,60,0.30); }
+  .score-card[data-pos="move"] .sc { color: var(--orange); }
+  .score-card[data-pos="move"] .mini-ring circle.val { stroke: var(--orange); }
+  .score-card[data-pos="move"] .mini-ring { filter: drop-shadow(0 0 6px rgba(251,146,60,0.55)); }
+  /* card 2 best = acid */
+  .score-card[data-pos="best"] {
+    background: linear-gradient(180deg, rgba(216,249,10,0.05) 0%, rgba(216,249,10,0) 70%), var(--surface);
+    border-color: rgba(216,249,10,0.30);
+  }
+  .score-card[data-pos="best"] .fit { background: rgba(216,249,10,0.14); color: var(--acid); border-color: rgba(216,249,10,0.35); }
+  .score-card[data-pos="best"] .sc { color: var(--acid); }
+  .score-card[data-pos="best"] .mini-ring circle.val { stroke: var(--acid); }
+  .score-card[data-pos="best"] .mini-ring { filter: drop-shadow(0 0 6px rgba(216,249,10,0.55)); }
+  /* card 3 stand = lime */
+  .score-card[data-pos="stand"] {
+    background: linear-gradient(180deg, rgba(163,230,53,0.05) 0%, rgba(163,230,53,0) 70%), var(--surface);
+    border-color: rgba(163,230,53,0.25);
+  }
+  .score-card[data-pos="stand"] .fit { background: rgba(163,230,53,0.12); color: var(--lime); border-color: rgba(163,230,53,0.30); }
+  .score-card[data-pos="stand"] .sc { color: var(--lime); }
+  .score-card[data-pos="stand"] .mini-ring circle.val { stroke: var(--lime); }
+  .score-card[data-pos="stand"] .mini-ring { filter: drop-shadow(0 0 6px rgba(163,230,53,0.55)); }
+
+  /* ========== 5. PROGRESS BARS ========== */
+  .bars { display: grid; gap: 18px; max-width: 520px; }
+  .bar-row .lbl {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .bar-row .name {
+    font-family: var(--font-mono); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--paper);
+  }
+  .bar-row .pct {
+    font-family: var(--font-mono); font-size: 11px; color: var(--paper);
+  }
+  /* Sanctioned shimmer */
+  .progress-bar { background: var(--hairline); border-radius: 0; height: 4px; overflow: hidden; }
+  .progress-bar > span {
+    display: block; height: 100%; width: 60%;
+    background: linear-gradient(90deg, transparent, var(--acid), transparent);
+    animation: shimmer 1.6s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+  /* Silver capability bar */
+  .cap-item .bar { background: #1A1A1A; height: 4px; border-radius: 0; overflow: hidden; }
+  .cap-item .bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, #5A5A5A 0%, #B0B0B0 100%);
+    border-radius: 0;
+  }
+  /* Mini-bar yellow → teal */
+  .mini-bar { background: var(--hairline); height: 4px; border-radius: 0; overflow: hidden; }
+  .mini-bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--acid) 0%, var(--teal) 100%);
+    border-radius: 0;
+  }
+
+  /* ========== 6. BUTTONS ========== */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    font-family: var(--font-body); font-weight: 500; font-size: 13px;
+    padding: 10px 18px; border-radius: 0; cursor: pointer;
+    background: transparent; color: var(--paper);
+    border: 1px solid var(--rule);
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .btn:hover { border-color: var(--paper); }
+  .btn.primary { background: var(--acid); color: #000; border: none; }
+  .btn.primary:hover { background: var(--acid-pressed); color: #000; }
+  .btn .arr {
+    font-family: var(--font-mono); font-weight: 600;
+  }
+
+  /* ========== 7. ICONOGRAPHY (§4) ========== */
+  /* Mandatory global polish — see DESIGN.md §4 Iconography */
+  svg[stroke] { stroke-linecap: round; stroke-linejoin: round; }
+
+  .icon-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 16px; margin-bottom: 24px;
+  }
+  .icon-cell {
+    border: 1px solid var(--rule); border-radius: 4px;
+    padding: 18px 12px; background: var(--surface);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--paper);
+  }
+  .icon-cell .nm {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .icon-cell.illust { padding: 24px 16px; }
+  .icon-cell.illust svg { width: 36px; height: 36px; }
+  .icon-cell.compact svg { width: 20px; height: 20px; }
+
+  .icon-btn {
+    width: 32px; height: 32px;
+    display: inline-grid; place-items: center;
+    background: transparent; border: 1px solid var(--rule); border-radius: 0;
+    color: var(--muted); cursor: pointer;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .icon-btn:hover { color: var(--paper); border-color: var(--paper); }
+  .icon-btn.active { color: var(--acid); border-color: var(--acid); }
+  .icon-btn.disabled { color: var(--disabled); border-color: var(--rule); cursor: not-allowed; }
+  .icon-btn svg { width: 16px; height: 16px; }
+
+  .state-row {
+    display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+    padding: 18px 0;
+  }
+  .state-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .state-cell .nm {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+  .state-cell .glyph {
+    width: 24px; height: 24px;
+    display: grid; place-items: center;
+  }
+  .state-cell.muted .glyph { color: var(--muted); }
+  .state-cell.paper .glyph { color: var(--paper); }
+  .state-cell.acid .glyph { color: var(--acid); }
+  .state-cell.disabled .glyph { color: var(--disabled); }
+  .state-cell .glyph svg { width: 20px; height: 20px; }
+
+  /* ========== 8. STATUS INDICATORS (squares, not dots) ========== */
+  .status-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--paper);
+  }
+  .status .sq { width: 6px; height: 6px; border-radius: 0; }
+  .status.online .sq { background: var(--signal-green); }
+  .status.verify .sq { background: var(--signal-amber); }
+  .status.offline .sq { background: var(--signal-red); }
+
+  /* ========== 8. NUMERIC RENDERING ========== */
+  .num-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    border: 1px solid var(--rule); padding: 20px; border-radius: 4px;
+  }
+  .num-grid .cell .lb {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .num-grid .cell .v {
+    font-family: var(--font-mono); font-size: 22px;
+    font-weight: 600; color: var(--paper); letter-spacing: -0.4px;
+  }
+  .num-grid .cell .v.acid { color: var(--acid); }
+
+  /* ========== 9. ENTRANCE ANIMATION (DESIGN.md §8) ========== */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    body.loaded .fade-up {
+      animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    }
+    body.loaded .fade-up.d1 { animation-delay: 0.05s; }
+    body.loaded .fade-up.d2 { animation-delay: 0.13s; }
+    body.loaded .fade-up.d3 { animation-delay: 0.21s; }
+    body.loaded .fade-up.d4 { animation-delay: 0.30s; }
+    body.loaded .fade-up.d5 { animation-delay: 0.42s; }
+    body.loaded .fade-up.d6 { animation-delay: 0.58s; }
+    body.loaded .fade-up.d7 { animation-delay: 0.66s; }
+    body.loaded .fade-up.d8 { animation-delay: 0.74s; }
+    body.loaded .fade-up.d9 { animation-delay: 0.85s; }
+    body.loaded .fade-up.d10 { animation-delay: 0.93s; }
+    body:not(.loaded) .fade-up { opacity: 0; }
+  }
+
+  /* ========== AUDIT BANNER ========== */
+  .audit-banner {
+    margin-top: 56px; padding: 16px 20px;
+    border: 1px solid var(--hairline); border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); letter-spacing: 0.4px;
+  }
+  .audit-banner b { color: var(--paper); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <img class="brand-mark" src="logo-white.png" alt="Marketrack" />
+    <div class="crumb">DESIGN DEMO · VARIANT A · A-LITE</div>
+  </div>
+
+  <!-- 1. BRAND MARK -->
+  <section class="sec fade-up d1">
+    <div class="sec-kicker">§8 BRAND MARK</div>
+    <h2 class="sec-title">Wordmark, canvas-tone-aware</h2>
+    <div class="sec-rule"></div>
+    <div class="brand-row">
+      <div>
+        <div class="lbl">.brand-mark · 18px · topbar</div>
+        <img class="brand-mark" src="logo-white.png" alt="Marketrack" />
+      </div>
+      <div>
+        <div class="lbl">.brand-mark-lg · 24px · hero</div>
+        <img class="brand-mark-lg" src="logo-white.png" alt="Marketrack" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CHAT BUBBLES -->
+  <section class="sec fade-up d2">
+    <div class="sec-kicker">§0 A-LITE · CHAT BUBBLES</div>
+    <h2 class="sec-title">AI dark surface · USER silver + acid thread</h2>
+    <div class="sec-rule"></div>
+    <div class="chat">
+      <div class="msg ai">
+        <div class="avatar">M</div>
+        <div>
+          <div class="bubble">需要为消费品 brand 寻找 KOL 营销供应商，覆盖 22-28 岁一线/新一线女性。</div>
+          <div class="meta">AI · 14:32</div>
+        </div>
+      </div>
+      <div class="msg user">
+        <div>
+          <div class="bubble">优先小红书单渠道，预算控制在 80 万以内，4 月 29 日首发。</div>
+          <div class="meta" style="text-align:right">USER · 14:33</div>
+        </div>
+      </div>
+      <div class="msg ai streaming">
+        <div class="avatar">M</div>
+        <div>
+          <div class="bubble">已收到。三家供应商匹配你的需求,正在生成对比……</div>
+          <div class="meta">AI · STREAMING</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. REC HERO -->
+  <section class="sec fade-up d3">
+    <div class="sec-kicker">§0 A-LITE · REC-HERO HEADLINE</div>
+    <h2 class="sec-title">Silver gradient text fill (sole "type sings" surface)</h2>
+    <div class="sec-rule"></div>
+    <div class="rec-hero">
+      <div class="eyebrow">RECOMMENDATIONS · 03</div>
+      <h1>三家供应商<br/>命中你的画像</h1>
+      <p>已根据品牌阶段、核心目标、渠道偏好和目标人群完成多维匹配。下方是我们为你筛选的最优组合。</p>
+    </div>
+  </section>
+
+  <!-- 4. SCORECARDS -->
+  <section class="sec fade-up d4">
+    <div class="sec-kicker">§0 A-LITE · SCORECARD TRI-PALETTE</div>
+    <h2 class="sec-title">Orange · Acid · Lime — mapped to match-quality position</h2>
+    <div class="sec-rule"></div>
+    <div class="scorecards">
+      <div class="score-card" data-pos="move">
+        <div class="tag-line"><span class="lb">创新尝试型</span><span class="fit">良好适配</span></div>
+        <div class="score-body">
+          <div class="mini-ring">
+            <svg viewBox="0 0 56 56">
+              <circle class="trk" cx="28" cy="28" r="22"/>
+              <circle class="val" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="11"/>
+            </svg>
+          </div>
+          <div class="right">
+            <div class="nm">高创意·高势能</div>
+            <div class="sc">92</div>
+            <div class="unit">匹配度 / 100</div>
+          </div>
+        </div>
+      </div>
+      <div class="score-card" data-pos="best">
+        <div class="tag-line"><span class="lb">性价比优先型</span><span class="fit">最佳适配</span></div>
+        <div class="score-body">
+          <div class="mini-ring">
+            <svg viewBox="0 0 56 56">
+              <circle class="trk" cx="28" cy="28" r="22"/>
+              <circle class="val" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="12.5"/>
+            </svg>
+          </div>
+          <div class="right">
+            <div class="nm">稳健·可控投入</div>
+            <div class="sc">91</div>
+            <div class="unit">匹配度 / 100</div>
+          </div>
+        </div>
+      </div>
+      <div class="score-card" data-pos="stand">
+        <div class="tag-line"><span class="lb">稳妥执行型</span><span class="fit">基本适配</span></div>
+        <div class="score-body">
+          <div class="mini-ring">
+            <svg viewBox="0 0 56 56">
+              <circle class="trk" cx="28" cy="28" r="22"/>
+              <circle class="val" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="14"/>
+            </svg>
+          </div>
+          <div class="right">
+            <div class="nm">成熟·流程稳</div>
+            <div class="sc">90</div>
+            <div class="unit">匹配度 / 100</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BARS -->
+  <section class="sec fade-up d5">
+    <div class="sec-kicker">§0 A-LITE · PROGRESS / BAR FAMILY</div>
+    <h2 class="sec-title">Shimmer · Silver capability · Yellow→Teal mini</h2>
+    <div class="sec-rule"></div>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="lbl"><span class="name">PROGRESS · SHIMMER (sanctioned)</span><span class="pct">…</span></div>
+        <div class="progress-bar"><span></span></div>
+      </div>
+      <div class="bar-row cap-item">
+        <div class="lbl"><span class="name">CAPABILITY · KOL 营销</span><span class="pct">88%</span></div>
+        <div class="bar"><span style="width: 88%"></span></div>
+      </div>
+      <div class="bar-row cap-item">
+        <div class="lbl"><span class="name">CAPABILITY · 内容营销</span><span class="pct">76%</span></div>
+        <div class="bar"><span style="width: 76%"></span></div>
+      </div>
+      <div class="bar-row">
+        <div class="lbl"><span class="name">MINI-BAR · ACID → TEAL</span><span class="pct">62%</span></div>
+        <div class="mini-bar"><span style="width: 62%"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BUTTONS -->
+  <section class="sec fade-up d6">
+    <div class="sec-kicker">§4 BUTTONS</div>
+    <h2 class="sec-title">0-radius brutalist · solid acid yellow primary</h2>
+    <div class="sec-rule"></div>
+    <div class="btn-row">
+      <button class="btn primary">生成推荐 <span class="arr">→</span></button>
+      <button class="btn">继续在对话中修改</button>
+      <button class="btn">取消</button>
+    </div>
+  </section>
+
+  <!-- 7. ICONOGRAPHY -->
+  <section class="sec fade-up d7">
+    <div class="sec-kicker">§4 ICONOGRAPHY</div>
+    <h2 class="sec-title">Inline SVG · linear stroke · IconPark + Feather</h2>
+    <div class="sec-rule"></div>
+
+    <div class="sec-kicker" style="margin-top: 4px;">COMPACT TIER · viewBox 24 · stroke-width 2</div>
+    <div class="icon-grid" style="margin-top: 10px;">
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <span class="nm">SEND</span>
+      </div>
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+        <span class="nm">ATTACH</span>
+      </div>
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4"/></svg>
+        <span class="nm">MIC</span>
+      </div>
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span class="nm">SEARCH</span>
+      </div>
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        <span class="nm">REFRESH</span>
+      </div>
+      <div class="icon-cell compact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+        <span class="nm">FILE</span>
+      </div>
+    </div>
+
+    <div class="sec-kicker" style="margin-top: 24px;">ILLUSTRATIVE TIER · viewBox 48 · stroke-width 3 · IconPark</div>
+    <div class="icon-grid" style="margin-top: 10px; grid-template-columns: repeat(4, 1fr);">
+      <div class="icon-cell illust">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="miter"><path d="M30.78 24.57C34.53 24.57 37.57 21.53 37.57 17.78C37.57 14.04 34.53 11 30.78 11C27.43 11 24.65 13.43 24.1 16.62"/><circle cx="33" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="42" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="44" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="22" cy="8" r="2" fill="currentColor" stroke="none"/><path d="M9.45 39.99C6.14 37.46 4 33.43 4 28.89C4 21.22 10.11 15 17.64 15C23.93 15 29.23 19.35 30.8 25.25C32.04 24.62 33.43 24.26 34.91 24.26C39.93 24.26 44 28.4 44 33.51C44 37.31 41.76 40.57 38.55 42"/><path d="M22.24 24.76C21.16 23.67 19.66 23 18 23C14.69 23 12 25.69 12 29C12 30.66 12.67 32.16 13.76 33.24"/></svg>
+        <span class="nm">BOT AVATAR</span>
+      </div>
+      <div class="icon-cell illust">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="miter"><path d="M44 5H4V17H44V5Z"/><path d="M4 41L16.18 28.73L22.75 35.03L30.8 27L35.28 31.37"/><path d="M44 16.17V42.17"/><path d="M4 16.17V30.17"/><path d="M13.02 43H44"/><path d="M17 11H38"/><path d="M10 11H11"/></svg>
+        <span class="nm">DASHBOARD</span>
+      </div>
+      <div class="icon-cell illust">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="miter"><path d="M44 39H4V9H19L24 4L29 9H44V39Z"/><circle cx="24" cy="20" r="5"/><path d="M33 33C33 28.58 28.97 25 24 25C19.03 25 15 28.58 15 33"/></svg>
+        <span class="nm">FOLDER · TEAM</span>
+      </div>
+      <div class="icon-cell illust">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="miter"><path d="M24 4L29 14L40 16L32 24L34 35L24 30L14 35L16 24L8 16L19 14L24 4Z"/></svg>
+        <span class="nm">STAR · MATCH</span>
+      </div>
+    </div>
+
+    <div class="sec-kicker" style="margin-top: 24px;">COLOR STATES · same glyph, four roles</div>
+    <div class="state-row">
+      <div class="state-cell muted">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="nm">MUTED · #8A8A8A</span>
+      </div>
+      <div class="state-cell paper">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="nm">PAPER · #EDEDED</span>
+      </div>
+      <div class="state-cell acid">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="nm">ACID · #D8F90A</span>
+      </div>
+      <div class="state-cell disabled">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="nm">DISABLED · #4A4A4A</span>
+      </div>
+    </div>
+
+    <div class="sec-kicker" style="margin-top: 8px;">ICON BUTTONS · square hit-target, transparent ground</div>
+    <div class="state-row">
+      <button class="icon-btn" title="default">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+      <button class="icon-btn active" title="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button class="icon-btn" title="hover me to test">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn disabled" title="disabled">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 8. STATUS -->
+  <section class="sec fade-up d8">
+    <div class="sec-kicker">§9 STATUS INDICATORS</div>
+    <h2 class="sec-title">Squares 6×6, not dots</h2>
+    <div class="sec-rule"></div>
+    <div class="status-row">
+      <span class="status online"><span class="sq"></span>SUPPLIER ONLINE</span>
+      <span class="status verify"><span class="sq"></span>VERIFYING</span>
+      <span class="status offline"><span class="sq"></span>DISCONNECTED</span>
+    </div>
+  </section>
+
+  <!-- 9. NUMERIC -->
+  <section class="sec fade-up d9">
+    <div class="sec-kicker">§3 / §10 NUMERIC RENDERING</div>
+    <h2 class="sec-title">All numbers · JetBrains Mono · acid for hero metric</h2>
+    <div class="sec-rule"></div>
+    <div class="num-grid">
+      <div class="cell"><div class="lb">SUPPLIERS</div><div class="v">128</div></div>
+      <div class="cell"><div class="lb">MATCH</div><div class="v acid">94%</div></div>
+      <div class="cell"><div class="lb">BUDGET</div><div class="v">¥800,000</div></div>
+      <div class="cell"><div class="lb">SHIP DATE</div><div class="v">04 · 29</div></div>
+    </div>
+  </section>
+
+  <div class="audit-banner fade-up d10">
+    <b>AUDIT CHECKLIST</b> · single accent (with sanctioned tri-palette) · zero shadows · gradients = shimmer + silver palette + scorecard tints · radii 0 / 4 / 8 / 50% / 9999px · mono numerics · square status indicators · linear inline-SVG icons (24/2 + 48/3) · staggered fade-up entrance · brand-mark = `logo-white.png`
+  </div>
+
+  <script>
+    // ----- entrance: fade-up classes ------
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => document.body.classList.add('loaded'));
+    });
+
+    // ----- scorecard count-up + ring-draw (ported from app.html) ------
+    function animateCount(el, duration) {
+      const target = parseInt(el.dataset.target || el.textContent, 10);
+      if (isNaN(target)) return;
+      if (!el.dataset.target) el.dataset.target = String(target);
+      const start = performance.now();
+      (function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      })(performance.now());
+    }
+
+    function animateScorecards() {
+      // count-up — start ~620ms after page ready (matches app.html cadence)
+      document.querySelectorAll('.score-body .sc').forEach(el => {
+        if (!el.dataset.target) el.dataset.target = el.textContent.trim();
+        el.textContent = '0';
+        setTimeout(() => animateCount(el, 1100), 620);
+      });
+      // ring draw — reset to full circumference, then transition back to target
+      const circles = document.querySelectorAll('.mini-ring circle.val');
+      circles.forEach((c, i) => {
+        const targetOffset = c.getAttribute('stroke-dashoffset');
+        c.dataset.targetOffset = targetOffset;
+        const dashArr = parseFloat(c.getAttribute('stroke-dasharray'));
+        c.style.transition = 'none';
+        c.setAttribute('stroke-dashoffset', String(dashArr));
+        void c.getBoundingClientRect();
+        setTimeout(() => {
+          c.style.transition = 'stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1)';
+          c.setAttribute('stroke-dashoffset', targetOffset);
+        }, 300 + i * 70);
+      });
+    }
+    animateScorecards();
+  </script>
+</body>
+</html>

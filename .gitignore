@@ -1,0 +1,52 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local Claude Code state (keep team-wide config in repo)
+.claude/settings.local.json
+
+# Vercel
+.vercel/
+
+# Scratch / test files
+*testing*.html
+demo.html
+halftone-demo.html
+*.rtf
+
+# Large binary references not used by the product
+*.mp4
+*.mov
+
+# Reference imagery (not used by the product — kept locally only)
+/foot.png
+/page_1_bg.png
+/page_1_bg_cropped.png
+/recommand.jpg
+/maogeping.jpg
+/xicha.jpg
+/金典.jpg
+/伊利金典来财小牛.jpg
+/原型草图.jpg
+/marketrack-logo.png
+/logo绿.png
+/Miniso × 疯狂动物城2.jpg
+/f1 & miniso.jpg
+/vector_brush_cropped.png
+/vector_营销决策bg.png
+/vector_营销决策4x_bg.png
+
+# Node / package manager (in case future build tooling is added)
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
